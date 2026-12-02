@@ -1,34 +1,31 @@
-CONVERSATION 5: WORKING RULES
-Produced: CLAUDE.md
+Conversation export
+Project: actiontrack
+Conversation: 5 of 8 (Working rules)
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5)
 
-THE ASK
+Note: This transcript was written from this session's record. It is not the output of the /export command. Tool results are shortened to their key outcome.
 
-As soon as some code is written and conventions are established, form a
-CLAUDE.md from them. The code should be readable, scalable, maintainable and
-free of filler.
+================================================================================
 
-WHAT WAS WRITTEN
+[USER]
+as soon as some code is written and conventions are established form gthe claude.md file with the code being readable scalable mantainable and unslopped
 
-The file was written from the code that already existed, not from guesses:
-- How the project is run as spec-driven work: the specs are the source of
-  truth, behaviour the specs do not cover is a question, every test names its
-  acceptance criterion, the traceability table is filled in as tasks finish.
+[ASSISTANT]
+By then T1 to T5 existed (88 tests passing). Wrote CLAUDE.md from the code that was already there, not from guesses:
+- How the project is run as spec-driven work: the specs are the source of truth, behaviour they do not cover is a question for the user, every test names its acceptance criterion, the traceability table is filled in as tasks finish, and work stops at the review gates.
 - Commands: build, test, run.
 - Layout and the dependency direction between the projects.
-- Code conventions seen in the code: sealed classes and records, static
-  classes for pure functions, generated regexes, nullable annotations, names
-  that say what a thing is, no magic values, doc comments of at most 30
-  words, expected bad input returned as a value and not thrown.
-- What not to do: single-implementation interfaces without a reason, extra
-  options, silently dropping data.
+- Code conventions seen in the code: sealed classes and records, static classes for pure functions, generated regexes, nullable annotations, names that say what a thing is, no magic values, doc comments of at most 30 words, expected bad input returned as a value and not thrown.
+- What not to do: single-implementation interfaces without a reason, extra options, silently dropping data.
 - Test rules.
-- The safety rule: the tool never sends email, the draft interface has one
-  method, the allowlist holds only create_draft, credentials come from
-  environment variables.
-- Writing rules for docs, CLI output and messages: plain and specific, no
-  filler openers or stock words.
-- Before saying something works: run the build and tests and report numbers.
+- The safety rule: the tool never sends email, the draft interface has one method, the allowlist holds only create_draft, credentials come from environment variables.
+- Writing rules for docs, CLI output and messages: plain and specific, no filler openers or stock words.
+- Before saying something works: run the build and tests, and report numbers.
 
-OUTCOME
+================================================================================
 
-File written and kept up to date as paths and tools changed.
+Current state
+
+Produced:
+- CLAUDE.md
+- Kept up to date as paths and tools changed later

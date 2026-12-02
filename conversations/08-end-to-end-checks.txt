@@ -1,40 +1,53 @@
-CONVERSATION 8: END-TO-END CHECKS (T13)
-Produced: end-to-end tests and the final spec updates
+Conversation export
+Project: actiontrack
+Conversation: 8 of 8 (End-to-end checks, T13)
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5)
 
-WHAT WAS BUILT
+Note: This transcript was written from this session's record. It is not the output of the /export command. Tool results are shortened to their key outcome.
 
-End-to-end tests that run all four commands in order on the full sample
-folder, check that every printed date is in year-month-day form, check that
-the same data and the same --today give identical output, check the help text
-of every command, and check the exit codes.
+Context: continues Conversation 7. T13 was part of the same instruction to finish the whole plan.
 
-TWO DEFECTS FOUND BY THE NEW TESTS, BOTH FIXED
+================================================================================
 
-1. A race between tests. Two test classes set and read the ACTIONTRACK_TODAY
-   variable at the same time, so a list command in one could see the other's
-   bad value. Fix: the tests that touch it, or run a command without --today,
-   share one collection that runs alone.
-2. A wrong exit code. System.CommandLine's default exception handler turned a
-   usage error into exit code 1 instead of 2. Fix: the default handler is
-   turned off, usage errors map to 2, and any other unexpected error prints
-   one readable line and exits 1.
+[ASSISTANT]
+T13, end-to-end checks.
 
-RESULT
+New tests run all four commands in order on the full sample folder, check that every printed date is in year-month-day form, check that the same data and the same --today give identical output, and check the help text and exit codes of every command.
 
-239 tests passing, 0 failing, across three runs in a row.
+Two defects were found by these tests and fixed:
+1. A race between tests. Two test classes set and read the ACTIONTRACK_TODAY variable at the same time, so a list command in one could see the other's bad value. Fix: the tests that touch it, or run a command without --today, share one collection that runs alone.
+2. A wrong exit code. System.CommandLine's default exception handler turned a usage error into exit code 1 instead of 2. Fix: the default handler is turned off, usage errors map to 2, and any other unexpected error prints one readable line and exits 1.
 
-DOCUMENTS BROUGHT UP TO DATE
+Result: 239 tests passing, 0 failing, across three runs in a row.
 
-- specs/05-tests.md rewritten so every row points at a test that exists and
-  passes: 166 test methods, 239 cases.
-- specs/02-design.md: the Gmail section now holds the facts found in
-  Conversation 7.
-- specs/03-tasks.md: the traceability table now lists real code files and
-  test classes for every requirement.
-- README.md written, with the commands, the roster format, the Gmail setup,
-  and the known limits.
+Brought the documents up to date:
+- specs/05-tests.md rewritten so every row points at a test that exists and passes: 166 test methods, 239 cases.
+- specs/02-design.md: the Gmail section now holds the facts found in Conversation 7.
+- specs/03-tasks.md: the traceability table now lists real code files and test classes for every requirement.
+- README.md written, with the commands, the roster format, the Gmail setup, and the known limits.
 
-STILL OPEN
+[USER]
+is the cli running btw?
+i mean is it functional if someone clones?
 
-One manual check: create a real draft in Gmail. It needs a Google OAuth client
-and a sign-in, and it cannot be done from this repository alone.
+[ASSISTANT]
+Checked it from a clean copy instead of the working folder. Cloned the repository fresh into a temp folder and ran it as a stranger would:
+- Build: 0 warnings, 0 errors.
+- Tests: 239 passed, 0 failed.
+- ingest on the sample notes: 4 skipped with reasons, 109 lines became 87 items.
+- list --today 2026-10-01 --owner Karan --status overdue: 2 items.
+- followup --dry-run for Karan: an email with 2 overdue and 7 open items.
+- followup without Gmail credentials: stops with exit 1 and names the two environment variables to set.
+
+Answer: yes, it is functional from a clone, except for creating real Gmail drafts, which has not been tested. That needs a Google OAuth client and a sign-in. Until it is tried, treat the real followup as unverified and use --dry-run to see exactly what would be drafted.
+
+================================================================================
+
+Current state
+
+Done:
+- T1 to T13, 239 tests passing
+- Clean-clone check passed for build, tests, ingest, list and followup --dry-run
+
+Open:
+- One manual check: create a real draft in Gmail

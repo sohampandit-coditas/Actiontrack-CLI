@@ -1,29 +1,34 @@
-CONVERSATION 6: TEST SPECIFICATION
-Produced: specs/05-tests.md
+Conversation export
+Project: actiontrack
+Conversation: 6 of 8 (Test specification)
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5)
 
-THE ASK
+Note: This transcript was written from this session's record. It is not the output of the /export command. Tool results are shortened to their key outcome.
 
-Form a tests file for the tests as well.
+================================================================================
 
-WHAT WAS WRITTEN
+[USER]
+form a tests.md for tests as well
 
-- Rules for tests: each test names the requirement or acceptance criterion it
-  proves, names are sentences, expected values are worked out by hand, real
-  sample files are used, Gmail is always a stand-in.
+[ASSISTANT]
+Checked the real state first: 64 test methods, 119 cases, all passing. The code for T8 (data store, ingest service, ingest command) was written and built, but its tests had not been saved yet.
+
+Wrote specs/05-tests.md:
+- Rules for tests: each test names the requirement or acceptance criterion it proves, names are sentences, expected values are worked out by hand, real sample files are used, Gmail is always a stand-in.
 - How to run the tests.
-- Fixtures, and where each expected number came from. For example, 109
-  checkbox lines were counted by grep (114 in all, minus 4 in skipped notes,
-  minus 1 inside the code fence), and 87 items and 31 ambiguous owners were
-  checked with a separate re-implementation.
-- A table of test files and what each covers.
-- A traceability table from each acceptance criterion to its test, with each
-  row marked passing or planned.
+- Fixtures, and where each expected number came from. For example, 109 checkbox lines were counted by grep (114 in all, minus 4 in skipped notes, minus 1 inside the code fence), and 87 items and 31 ambiguous owners were checked with a separate re-implementation.
+- A table of the test files and what each covers.
+- A traceability table from each acceptance criterion to its test, with each row marked passing or planned. The T8 tests were listed as planned, not claimed.
 - Known gaps.
 
-At the time it was written, 119 tests passed and the tests for later tasks were
-listed as planned.
+Also added a pointer to the new file in CLAUDE.md, with the rule to update it in the same change as any test.
 
-OUTCOME
+Asked whether to write the T8 tests now so the first review gate could be reached.
 
-The file was rewritten at the end of the build (Conversation 8) so every row
-points at a test that exists and passes.
+================================================================================
+
+Current state
+
+Produced:
+- specs/05-tests.md (119 passing at the time)
+- It was rewritten at the end of the build (Conversation 8) so every row points at a test that exists and passes

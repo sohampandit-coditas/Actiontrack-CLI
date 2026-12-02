@@ -1,258 +1,96 @@
-CONVERSATION 7: IMPLEMENTATION, T1 TO T12
-Produced: the code in code/, built task by task from the approved task plan
+Conversation export
+Project: actiontrack
+Conversation: 7 of 8 (Implementation, T1 to T12)
+Model: Claude Sonnet 5.5 (claude-sonnet-5-5)
 
-This file holds the build steps in order: project setup and due dates, roster
-and notes and items, ingest, list and done, follow-up emails, Gmail drafts.
+Note: This transcript was written from this session's record. It is not the output of the /export command. Tool results are shortened to their key outcome.
 
+Context: T1 and T2 were built right after the task plan was approved (Conversation 3), before the pause for the implementation plan (Conversation 4). The first block below summarises them.
 
-=====================================================================
-PART: PROJECT SETUP AND DUE DATES (T1, T2)
-=====================================================================
-Produced: the code scaffold and the due-date resolver
+================================================================================
 
-THE ASK
+[ASSISTANT]
+T1, scaffold:
+- Solution with three projects (Core, Gmail, Cli) and an xUnit test project, .NET 10, nullable types on, warnings as errors.
+- The 36 sample notes copied into the test project as fixtures, plus a test roster of nine fake people with example.test addresses.
+- Build: 0 warnings, 0 errors.
 
-Start building, beginning with the first two tasks.
+T2, due dates:
+- DueDateResolver and DuePhraseExtractor, with the ten rules from the design. Tests first; every expected date worked out on a calendar (for example, a meeting on Tuesday 2026-09-01 with "by Friday" gives 2026-09-04).
+- 39 tests passing.
 
-T1: SCAFFOLD
+[USER]
+Approve, keep T1-T2
 
-- Solution with three projects (Core, Gmail, Cli) and a test project.
-- The 36 sample notes copied into the test project as fixtures, plus a test
-  roster of nine fake people with example.test addresses.
-- Build settings: nullable reference types on, warnings treated as errors.
-- Result: build with 0 warnings and 0 errors; one placeholder test passed.
+[ASSISTANT]
+T3, roster and person resolver. People/Roster loads people.json (a name may be one word; bad JSON, a blank name or a duplicate name is rejected with the file name). PersonResolver tries the full name, then "First N.", then a bare first name; a bare first name shared by two roster people is ambiguous, even in a meeting where only one of them was present. 66 tests passing.
 
-T2: DUE DATES
+T4 and T5, notes and lines:
+- NoteReader skips empty, whitespace-only, binary (NUL bytes) and non-UTF-8 files with a reason. NoteMetadataParser reads the date from a "Date:" line or YAML front matter in three formats; attendees are optional.
+- LineScanner is a small state machine that skips fenced code blocks, HTML comments (including multi-line) and blockquotes. It reports, without storing, "*" and "+" checkboxes, table data rows and "ACTION:" lines.
+- Tests ran against the real sample files. 88 tests passing.
 
-- DueDateResolver turns a phrase into a real date, using the ten rules in the
-  design. DuePhraseExtractor finds a trailing "by / on / for / due / from"
-  phrase in task text and takes the rightmost one that resolves.
-- Tests were written first. Every expected date was worked out on a calendar,
-  for example: a meeting on Tuesday 2026-09-01 with "by Friday" gives
-  2026-09-04, and "end of next week" on Thursday 2026-09-03 gives 2026-09-11.
-- Result: 39 tests passing, 0 failing.
+(CLAUDE.md was written at this point; see Conversation 5.)
 
-OUTCOME
+T6 and T7, items:
+- ItemLineParser splits at the first " to ". Placeholder owners (everyone, someone, anyone, team, tbd) mean no owner. Two people on one line ("Anita & Rahul", "Lena (with Priya)") become an unknown owner kept as written. A line with no " to " has no owner and is flagged. 102 tests passing.
+- ItemKey, ItemId and ItemMerger: same owner and same normalised task is the same item. Status follows the most recent mention. The due date is the latest one stated, so a later mention without a date never clears an earlier one. Ids are "AT-" plus 6 hex characters, lengthened on a collision; a forced collision is tested. 119 tests passing.
 
-Two tasks done. The user then stopped the work to ask for a written
-implementation plan first (Conversation 4).
+(specs/05-tests.md was written at this point; see Conversation 6.)
 
+T8 code was written and built: DataStore, IngestService, the report writer, and the ingest command. Its tests had not been saved.
 
-=====================================================================
-PART: ROSTER, NOTES, ITEMS (T3 TO T7)
-=====================================================================
-Produced: the people, notes and items code
+[USER]
+yes finish till T12 finish the entire thing
+also update me as each phase is completed
 
-T3: ROSTER AND PERSON RESOLVER
-- Roster loads people.json. A name may be one word. Bad JSON, a blank name
-  or a duplicate name is rejected with the file name in the message.
-- PersonResolver tries the full name, then "First N.", then a bare first
-  name. A bare first name shared by two roster people is ambiguous, even in a
-  meeting where only one of them was present.
-- 66 tests passing.
+[ASSISTANT]
+T8, ingest.
+- DataStore reads and writes the items JSON file. Items are sorted by id and written through a temp file, so the same items always give the same bytes and a crash cannot leave a half-written file. A damaged or wrong-version file is reported with its name and never overwritten.
+- IngestService reads every .md file in the folder, skips bad files with a reason, merges mentions into items, carries over "done" marks from earlier runs, and keeps items whose notes are gone. A catch-all per file means one bad file cannot stop the run.
+- Command line on System.CommandLine 3.0: exit code 0 for success, 1 for a runtime failure, 2 for a usage error.
+- First real run on the sample notes: 35 .md files scanned, 31 read, 4 skipped with reasons, 1 other file ignored. 109 lines became 87 items, with 22 duplicate lines merged. 6 lines were reported as not parsed and 1 line had no owner to read. 31 of the 87 items had an ambiguous owner, which follows directly from never guessing a bare "Priya" or "Rahul".
+- Checked the numbers: the 109 was confirmed by hand, and a separate Python re-implementation of the same rules gave 109 lines, 87 items, 31 ambiguous, 6 no-owner and 2 unknown-owner items.
+- Tests: ingest on the 36 real files, data store round trips and damaged files, the report writer, the command line, and a check that the notes folder is byte-for-byte unchanged afterwards. 152 passing.
+- Update to the user: T8 complete, ingest verified on all 36 sample files.
 
-T4: NOTE READER AND METADATA
-- Empty, whitespace-only, binary (NUL bytes) and non-UTF-8 files are skipped
-  with a reason.
-- The meeting date comes from a "Date:" line or YAML front matter, in three
-  formats. Attendees are optional.
-- Tests ran against the real sample files: the empty file, the binary file,
-  the undated file and the "sometime last week" file.
+T9, list.
+- StatusCalculator: done wins; otherwise overdue when the due date is before today; an item due today is still open. Nothing about overdue is stored.
+- ItemQuery: --owner (full name, first name, or the name as written), --status open|done|overdue, --due-before (strictly earlier; items with no due date are left out), combined with AND. Sorted by due date with undated items last.
+- Output is an aligned table. Empty cells show "-"; an ambiguous owner shows as "Priya (ambiguous)". A bad --status or date gives exit 2.
+- Real run with today set to 2026-10-01 and Karan's overdue items: two rows, the vendor invoice list (due 2026-09-11) and the discount ceiling (due 2026-09-14). 176 passing.
 
-T5: LINE SCANNER
-- A small state machine skips fenced code blocks and HTML comments (including
-  multi-line ones) and blockquote lines.
-- Reports, without storing: "*" and "+" checkboxes, table data rows, and
-  "ACTION:" lines.
-- 88 tests passing after T4 and T5.
+T10, done.
+- "done <id>" marks one item and records the time. The id is matched ignoring case. An unknown id exits 1 and changes nothing; an item already done exits 0 and changes nothing. The mark survives the next ingest. 190 passing.
+- Update to the user: T9 and T10 complete.
 
-T6: ITEM LINE PARSER
-- Splits at the first " to ". Placeholder owners (everyone, someone, anyone,
-  team, tbd) mean no owner. Two people on one line ("Anita & Rahul",
-  "Lena (with Priya)") are an unknown owner kept as written. A line with no
-  " to " has no owner and is flagged.
-- 102 tests passing.
+T11, follow-up emails.
+- IDraftClient has one method, CreateDraftAsync, and no send method.
+- EmailComposer writes a plain-text email per person: overdue items first, then open ones, oldest due date first, one line per item. The subject leaves out a zero count, for example "Action items: 2 overdue, 7 open". Lines end in "\n" on every operating system.
+- FollowupService makes one draft per resolved owner with open or overdue items. Ambiguous, unknown and no-owner items are listed but not emailed. A person with no email in the roster is skipped and reported. One failed draft is recorded and the rest continue, with exit code 1 at the end.
+- followup has --owner and --dry-run (prints the emails, contacts nobody).
+- Real dry run on the sample, today 2026-10-01: Karan's email listed 2 overdue and 7 open items; 7 people got an email; 27 items needed owner resolution (owners "Rahul" and "Priya"), 2 had an unknown owner and 6 had none, and none of those were emailed. 210 passing.
+- Update to the user: T11 complete.
 
-T7: KEY, ID AND MERGER
-- Same owner and same normalised task means the same item. Status follows the
-  most recent mention. The due date is the latest one stated, so a later
-  mention without a date never clears an earlier date.
-- Ids are "AT-" plus 6 hex characters, lengthened on a collision; a forced
-  collision is tested.
-- 119 tests passing, 0 failing.
+T12, Gmail drafts.
+- Probed Google's Gmail MCP server without signing in, sending no personal data. It answers initialize and lists its tools without a sign-in. Its metadata lists a narrow scope, gmail.drafts.create, that can only create drafts. create_draft takes to (a list), cc, bcc, subject, body (plain text), htmlBody, includeSignature, replyToMessageId and attachments, and returns the draft id, threadId and viewUrl.
+- A throwaway program using the MCP SDK connected and listed 30 tools, including send_message, reply and forward, which are exactly the tools the allowlist blocks. The throwaway program was deleted afterwards.
+- ToolAllowlist holds exactly one name, create_draft. Any other name, including a differently cased or space-padded one, throws before the call leaves the program.
+- AllowlistedToolCaller is the single route to the server and checks the allowlist first. McpDraftClient calls create_draft with one recipient, a subject and a plain-text body, and nothing else.
+- GmailDraftClient connects on the first draft with the SDK's HTTP transport and OAuth, signs in through the browser on a local port, and asks only for the gmail.drafts.create scope. A failed sign-in is remembered, so every person fails fast and the browser does not open again. Credentials come from two environment variables and are never stored. With none set, followup says what to set and exits 1.
+- Safety tests: ten other tool names are refused before reaching the server; a full follow-up run calls only create_draft, once per owner; the draft interface has one method; no public member in the Gmail project has a name containing "send". That last test caught a constructor parameter of mine named sendToServer, which was renamed.
+- Not verified: a real sign-in and a real draft, which need a Google OAuth client and a person at the keyboard. 229 passing.
+- Update to the user: T12 complete.
 
+================================================================================
 
-=====================================================================
-PART: INGEST (T8)
-=====================================================================
-Produced: data store, ingest service, ingest report, the ingest command
+Current state
 
-THE ASK
+Built (T1 to T12):
+- Core: dates, people, notes, items, storage, ingest, reporting, follow-up
+- Gmail: allowlist, tool caller, draft client, sign-in
+- Cli: ingest, list, done and followup commands
+- 229 tests passing, 0 failing
 
-"Yes, finish till T12. Finish the entire thing. Also update me as each phase
-is completed."
-
-WHAT WAS BUILT
-
-- DataStore: reads and writes the items JSON file. Items are sorted by id and
-  written through a temp file, so the same items always give the same bytes
-  and a crash cannot leave a half-written file. A damaged or wrong-version
-  file is reported with its name and is never overwritten.
-- IngestService: reads every .md file in the folder, skips bad files with a
-  reason, merges mentions into items, carries over "done" marks from earlier
-  runs, and keeps items whose notes are gone. A catch-all per file makes sure
-  one bad file cannot stop the run.
-- IngestReportWriter: counts, skipped files, and the lines it saw but did not
-  turn into items.
-- The ingest command, built on System.CommandLine 3.0, with exit code 0 for
-  success, 1 for a runtime failure and 2 for a usage error.
-
-FIRST REAL RUN ON THE SAMPLE NOTES
-
-- 35 .md files scanned, 31 read, 4 skipped with reasons, 1 other file ignored.
-- 109 lines became 87 items; 22 duplicate lines were merged.
-- 6 lines were reported as not parsed. 1 line had no owner to read.
-- 31 of the 87 items had an ambiguous owner. That follows directly from the
-  rule that a bare "Priya" or "Rahul" is never guessed.
-
-CHECKING THE NUMBERS
-
-The 109 was confirmed by hand. A separate Python re-implementation of the
-same rules gave the same 109 lines, 87 items, 31 ambiguous, 6 no-owner and 2
-unknown-owner items.
-
-TESTS
-
-Ingest service on the 36 real files, data store round trips and damaged
-files, the report writer, and the command line itself. A test confirms the
-notes folder is byte-for-byte unchanged after ingest.
-
-RESULT
-
-152 tests passing, 0 failing.
-
-
-=====================================================================
-PART: LIST AND DONE (T9, T10)
-=====================================================================
-Produced: the list command and the done command
-
-T9: LIST
-
-- StatusCalculator: done wins; otherwise overdue when the due date is before
-  today; an item due today is still open. Nothing about overdue is stored.
-- ItemQuery: filters --owner (full name, first name, or the name as written),
-  --status open|done|overdue, --due-before (strictly earlier; items with no
-  due date are left out). Filters combine with AND. Sorted by due date, items
-  without a date last, then by id.
-- Output: an aligned table with id, status, owner, due date, task and source.
-  Empty cells show "-". An ambiguous owner shows as "Priya (ambiguous)".
-- Bad --status or date values give exit code 2.
-
-A real run, with today set to 2026-10-01, filtered to Karan's overdue items,
-printed two rows: the vendor invoice list (due 2026-09-11) and the discount
-ceiling (due 2026-09-14).
-
-T10: DONE
-
-- "done <id>" marks one item and records the time. The id is matched ignoring
-  case. An unknown id exits 1 and changes nothing. An item that is already
-  done exits 0 and changes nothing.
-- A done mark survives the next ingest.
-
-RESULTS
-
-176 tests passing after T9, 190 after T10, 0 failing.
-
-
-=====================================================================
-PART: FOLLOW-UP EMAILS (T11)
-=====================================================================
-Produced: email composer, follow-up service, followup command with --dry-run
-
-WHAT WAS BUILT
-
-- IDraftClient: one method, CreateDraftAsync. It has no send method.
-- EmailComposer: a plain-text email per person, overdue items first, then
-  open ones, oldest due date first. One line per item. The subject leaves out
-  a zero count, for example "Action items: 2 overdue, 7 open". Lines end in
-  "\n" on every operating system.
-- FollowupService: one draft per resolved owner who has open or overdue
-  items. Items with an ambiguous owner, an unknown owner or no owner are
-  listed but not emailed. A person with no email in the roster is skipped and
-  reported. One failed draft is recorded and the rest continue; the exit code
-  is then 1.
-- The followup command, with --owner to limit it to one person and --dry-run
-  to print the emails and contact nobody.
-
-A REAL DRY RUN ON THE SAMPLE (today set to 2026-10-01)
-
-- Karan's email listed 2 overdue and 7 open items.
-- 7 people got an email.
-- 27 items needed owner resolution (owners "Rahul" and "Priya"), 2 had an
-  owner who is not in the roster or names two people, and 6 had no owner.
-  None of those were emailed.
-
-TESTS
-
-The email text is compared with the example in the design, written out by
-hand. Service tests use a stand-in that records every draft. Command tests
-check that --dry-run never asks for a Gmail connection.
-
-RESULT
-
-210 tests passing, 0 failing.
-
-
-=====================================================================
-PART: GMAIL DRAFTS (T12)
-=====================================================================
-Produced: the Gmail adapter and the safety tests
-
-WHAT WAS CHECKED FIRST
-
-Google's Gmail MCP server was probed without signing in, sending no personal
-data:
-- The server answers an initialize request and lists its tools without a
-  sign-in.
-- Its metadata lists a narrow scope, gmail.drafts.create, that can only create
-  drafts.
-- create_draft takes: to (a list), cc, bcc, subject, body (plain text),
-  htmlBody, includeSignature, replyToMessageId, attachments. It returns the
-  draft id, threadId and viewUrl.
-- A throwaway program using the MCP SDK connected and listed 30 tools,
-  including send_message, reply and forward. Those are exactly the tools the
-  allowlist blocks. The throwaway program was deleted afterwards.
-
-WHAT WAS BUILT
-
-- ToolAllowlist: exactly one name, create_draft. Anything else, including any
-  differently cased or space-padded name, throws before the call leaves the
-  program.
-- AllowlistedToolCaller: the single route to the server. It checks the
-  allowlist first.
-- McpDraftClient: calls create_draft with one recipient, a subject and a
-  plain-text body, and nothing else.
-- GmailDraftClient: connects on the first draft with the SDK's HTTP transport
-  and OAuth, signs in through the browser on a local port, and asks only for
-  the gmail.drafts.create scope. A failed sign-in is remembered, so every
-  person fails fast and the browser does not open again. Credentials come from
-  two environment variables and are never stored.
-- With no credentials set, followup says what to set and exits 1.
-
-SAFETY TESTS
-
-Ten other tool names are refused before they reach the server. A full
-follow-up run calls only create_draft, once per owner. The draft interface has
-one method. No public member in the Gmail project has a name containing
-"send". That last test caught a constructor parameter of mine named
-sendToServer, which was renamed.
-
-NOT VERIFIED
-
-A real sign-in and a real draft in a Gmail account. They need a Google OAuth
-client and a person at the keyboard.
-
-RESULT
-
-229 tests passing, 0 failing.
+Not verified:
+- A real draft in a Gmail account
