@@ -1,0 +1,11 @@
+[
+  { "name": "Priya Nair",   "email": "priya.nair@example.test" },
+  { "name": "Priya Shah",   "email": "priya.shah@example.test" },
+  { "name": "Rahul Mehta",  "email": "rahul.mehta@example.test" },
+  { "name": "Rahul Verma",  "email": "rahul.verma@example.test" },
+  { "name": "Anita Desai",  "email": "anita.desai@example.test" },
+  { "name": "Sam Okafor",   "email": "sam.okafor@example.test" },
+  { "name": "Meera Iyer",   "email": "meera.iyer@example.test" },
+  { "name": "Karan Joshi",  "email": "karan.joshi@example.test" },
+  { "name": "Lena Fischer", "email": "lena.fischer@example.test" }
+]
