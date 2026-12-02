@@ -1,0 +1,17 @@
+CONVERSATIONS
+
+One record for each spec file, one for the build steps T1 to T12, and one for
+the final checks: what was asked, what was decided, and what came out of it.
+
+Conversation 1   Requirements                  specs/01-requirements.md         Approved after three rounds of questions
+Conversation 2   Design                        specs/02-design.md               Approved
+Conversation 3   Task plan                     specs/03-tasks.md                Approved
+Conversation 4   Implementation plan           specs/04-implementation-plan.md  Approved, T1 and T2 kept
+Conversation 5   Working rules                 CLAUDE.md                        Written from the code that existed
+Conversation 6   Test specification            specs/05-tests.md                Written, later brought up to date
+Conversation 7   Implementation, T1 to T12     code/                            229 tests passing
+Conversation 8   End-to-end checks, T13        end-to-end tests, final docs     239 tests passing
+
+Conversation 7 covers, in order: project setup and due dates (39 tests),
+roster, notes and items (119), ingest (152), list and done (190), follow-up
+emails (210), Gmail drafts (229).
