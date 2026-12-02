@@ -1,0 +1,40 @@
+CONVERSATION 3: TASK PLAN
+Produced: specs/03-tasks.md
+
+THE ASK
+
+Turn the approved design into tasks, each tied to requirement ids.
+
+WHAT THE PLAN CONTAINS
+
+Fourteen tasks, T0 to T13:
+- T0   Gmail spike: connect, list tools, record the create_draft arguments.
+- T1   Scaffold the solution, copy the sample notes in as test fixtures.
+- T2   Due-date resolver.
+- T3   Roster and person resolver.
+- T4   Note reader and metadata parser.
+- T5   Line scanner.
+- T6   Item line parser.
+- T7   Item key, id and merger.
+- T8   Data store, ingest service, ingest command.
+- T9   Status and list command.
+- T10  Done command.
+- T11  Email composer, follow-up service, dry run.
+- T12  Gmail adapter and real drafts.
+- T13  End-to-end tests and the final traceability table.
+
+Each task has a "done when" check. The build order was runnable CLI first and
+Gmail last, with the Gmail spike started early because it needs the user's
+Google OAuth client. Review gates were planned after T8, T10 and T12.
+
+A traceability table maps every requirement to a task, with code and test
+columns marked "pending" until the work was done.
+
+WHAT THE USER WAS ASKED TO PROVIDE LATER
+
+For T0 and T12: a Google Cloud OAuth client id and secret, with the Gmail MCP
+API enabled and the user's account added as a test user.
+
+OUTCOME
+
+The user replied "Approve both", covering the design and this plan.

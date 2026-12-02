@@ -1,0 +1,43 @@
+CONVERSATION 2: DESIGN
+Produced: specs/02-design.md
+
+THE ASK
+
+With the requirements approved, write the design before any code.
+
+QUESTIONS AND ANSWERS
+
+- Target framework? Answer: .NET 10.
+- Libraries? Answer: System.CommandLine for the CLI, xUnit for tests, the
+  official ModelContextProtocol C# SDK for Gmail.
+- Build order? Answer: make the CLI runnable first. A Gmail draft must be
+  created, but never send it: leave it as a draft.
+- Where should the project live? Answer: a new folder on the Desktop.
+
+WHAT THE DESIGN SETTLED
+
+- Three source projects and one test project. Dependency direction: Cli to
+  Gmail to Core. Core knows nothing about Gmail or the console.
+- Components, each tied to requirement ids: note reader, metadata parser,
+  line scanner, item line parser, due-date resolver, person resolver, merger,
+  id generator, data store, status calculator, query, ingest service, email
+  composer, follow-up service.
+- JSON data model. Overdue and open are never stored. They are computed from
+  the date on every run.
+- Item key: owner identity plus normalised task text. Id: "AT-" plus 6 hex
+  characters of a hash of the key, lengthened only on collision.
+- A due-date table with ten rules, in the order they are tried.
+- Email format, with one line per item and overdue items first.
+- Safety by structure: the draft interface has one method, so nothing holding
+  it can send. The Gmail adapter calls tools through an allowlist of exactly
+  create_draft.
+- Test strategy by layer: unit, fixture, golden (run twice, same bytes), CLI
+  end to end, safety.
+
+The Gmail section was marked incomplete: the argument names of create_draft
+were not known yet.
+
+OUTCOME
+
+Written together with the task plan (Conversation 3). Both were approved in
+one reply.
