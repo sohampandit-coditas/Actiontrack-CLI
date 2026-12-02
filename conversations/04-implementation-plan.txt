@@ -1,0 +1,31 @@
+CONVERSATION 4: IMPLEMENTATION PLAN
+Produced: specs/04-implementation-plan.md
+
+THE ASK
+
+"Wait. Before implementing, make a plan of the implementation."
+
+Work stopped. The status was stated plainly: T1 and T2 were already built and
+passing, and the T3 file write had failed, so nothing from T3 existed.
+
+WHAT THE PLAN ADDED TO THE TASK LIST
+
+For every task: the files, the main methods and rules, the tests to write
+first from the acceptance criteria, and the "done when" check.
+- Conventions for all tasks: one public type per file, sealed by default,
+  doc comments of at most 30 words, expected values worked out by hand.
+- A build sequence with three stops for review.
+- A risk table: Gmail OAuth unknown, create_draft argument names unknown,
+  sample date phrases not foreseen, hand-counted expectations possibly wrong,
+  and the interaction of [x] lines with the ambiguous-Priya rule.
+- Size tier: ordinary work, except the Gmail drafts task, which was rated
+  critical because of the "never sends" rule.
+
+QUESTIONS AND ANSWERS
+
+- Approve the plan, and keep T1 and T2 as built? Answer: "Approve, keep
+  T1-T2".
+
+OUTCOME
+
+Plan approved. Work resumed at T3.
