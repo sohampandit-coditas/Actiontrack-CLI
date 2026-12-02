@@ -1,0 +1,29 @@
+CONVERSATION 6: TEST SPECIFICATION
+Produced: specs/05-tests.md
+
+THE ASK
+
+Form a tests file for the tests as well.
+
+WHAT WAS WRITTEN
+
+- Rules for tests: each test names the requirement or acceptance criterion it
+  proves, names are sentences, expected values are worked out by hand, real
+  sample files are used, Gmail is always a stand-in.
+- How to run the tests.
+- Fixtures, and where each expected number came from. For example, 109
+  checkbox lines were counted by grep (114 in all, minus 4 in skipped notes,
+  minus 1 inside the code fence), and 87 items and 31 ambiguous owners were
+  checked with a separate re-implementation.
+- A table of test files and what each covers.
+- A traceability table from each acceptance criterion to its test, with each
+  row marked passing or planned.
+- Known gaps.
+
+At the time it was written, 119 tests passed and the tests for later tasks were
+listed as planned.
+
+OUTCOME
+
+The file was rewritten at the end of the build (Conversation 8) so every row
+points at a test that exists and passes.
