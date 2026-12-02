@@ -1,0 +1,4 @@
+* text=auto
+
+# Test fixtures must keep their exact bytes (empty file, binary file, line endings).
+code/tests/ActionTrack.Tests/Fixtures/** -text

@@ -1,0 +1,97 @@
+CONVERSATION 1: REQUIREMENTS
+Produced: specs/01-requirements.md
+
+THE ASK
+
+Build actiontrack, a small CLI that reads meeting notes (markdown), tracks the
+action items, and drafts follow-up emails through the Gmail MCP connector
+without ever sending. Four commands: ingest, list, done, followup. Edge cases
+named in the brief: duplicates across meetings, items with no owner or no due
+date, two people with the same first name, malformed notes. A folder of 30+
+sample notes comes with it.
+
+Working rules set at the start:
+- Ask questions whenever something needs clarifying. Do not assume or fill
+  gaps silently.
+- Wait for approval at every decision stage.
+- No implementation until the specification and plan are reviewed and
+  approved.
+- Keep traceability from requirements to specs, tasks, implementation and
+  tests.
+- The aim is real spec-driven development, not documentation written before
+  coding.
+
+WHAT WAS FOUND
+
+The notes were not in a folder on the Desktop. They were in notes.zip. The
+archive holds 36 files (35 .md, 1 .txt), about 17 KB in total. Read in full,
+they contain:
+- 4 malformed notes: an empty file, a binary file, a file with no header or
+  date, a file dated "sometime last week".
+- Lines that look like items but are not: a quoted line the note says was
+  never agreed, a line inside a code fence, one inside an HTML comment, "*"
+  and "+" bullets, a table row, an "ACTION:" line.
+- Priya Nair and Priya Shah, Rahul Mehta and Rahul Verma, with many bare
+  "Priya" and "Rahul" lines.
+- Owners like "Everyone", "Someone", "TBD", "Team", and lines naming two
+  people.
+- Dates in many forms: "by Friday", "by EOD tomorrow", "end of next week",
+  "mid-October", "Oct 3rd", "next Tuesday".
+- The same item repeated across meetings, later ticked [x].
+
+No Gmail tool was connected in the session. The connector registry lists one
+that is not connected.
+
+QUESTIONS AND ANSWERS
+
+Round 1
+- Where is the notes folder? Answer: notes.zip.
+- Language? Answer: C# / .NET.
+- Gmail connector already set up? Answer: not sure (checked: not connected).
+- How to create drafts, since a standalone CLI cannot borrow Claude's
+  connector? Answer: the CLI calls the Gmail MCP server itself.
+- Where do email addresses come from? Answer: a roster file.
+- Same first name? Answer: some people may have no last name, so a first name
+  alone is valid.
+- Which lines count as items? Answer: only what the brief says.
+
+Round 2
+- Exact line shapes? Answer: "- [ ]" only, no done boxes (revised in the next
+  exchange).
+- Bare "Priya" with two Priyas in the roster? Answer: treat as two names, no
+  guessing.
+- Relative dates? Answer: the proposed rule set (a weekday means the first
+  such day on or after the meeting; "end of next week" is the Friday after;
+  "mid-October" is the 15th; and so on).
+- Duplicates? Answer: one item per owner and normalised task text.
+
+Round 3
+- Ticked items: [x] should mark a matching item done, not be ignored.
+  Answer: honour [x] for status.
+- Storage? Answer: a JSON file.
+- A --today override for tests and demos? Answer: yes.
+
+DRAFTS
+
+Version 1 of the spec had ten decisions (D1 to D10), requirements REQ-* with
+acceptance criteria AC-* tied to specific sample files, a sample-data table,
+an empty traceability matrix, and six open points with default answers.
+
+The user then clarified: [x] means completed, an empty checkbox means not
+completed. A follow-up question settled two details: a lone [x] line becomes
+an item stored as done, and [X] counts the same as [x]. That produced
+version 2.
+
+The user also asked whether the CLI would run yet. It would not, because
+nothing was built. .NET SDKs 9 and 10 were already installed.
+
+OUTCOME
+
+The user approved the requirements file, including the five remaining default
+answers: "open" and "overdue" are separate statuses, compound owners are
+stored as unknown, "on/for/from" dates count, owners without an email are
+skipped and reported, and a second followup run is not guarded against
+duplicate drafts.
+
+One risk was written into the spec: the Gmail server needs OAuth, and what it
+requires from a third-party client had not been checked yet.

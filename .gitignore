@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.swp
+
+# Real data files. The test roster in code/tests/ActionTrack.Tests/Fixtures is committed on purpose.
+/actiontrack.json
+/people.json
+/code/actiontrack.json
+/code/people.json
