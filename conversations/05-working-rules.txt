@@ -1,0 +1,34 @@
+CONVERSATION 5: WORKING RULES
+Produced: CLAUDE.md
+
+THE ASK
+
+As soon as some code is written and conventions are established, form a
+CLAUDE.md from them. The code should be readable, scalable, maintainable and
+free of filler.
+
+WHAT WAS WRITTEN
+
+The file was written from the code that already existed, not from guesses:
+- How the project is run as spec-driven work: the specs are the source of
+  truth, behaviour the specs do not cover is a question, every test names its
+  acceptance criterion, the traceability table is filled in as tasks finish.
+- Commands: build, test, run.
+- Layout and the dependency direction between the projects.
+- Code conventions seen in the code: sealed classes and records, static
+  classes for pure functions, generated regexes, nullable annotations, names
+  that say what a thing is, no magic values, doc comments of at most 30
+  words, expected bad input returned as a value and not thrown.
+- What not to do: single-implementation interfaces without a reason, extra
+  options, silently dropping data.
+- Test rules.
+- The safety rule: the tool never sends email, the draft interface has one
+  method, the allowlist holds only create_draft, credentials come from
+  environment variables.
+- Writing rules for docs, CLI output and messages: plain and specific, no
+  filler openers or stock words.
+- Before saying something works: run the build and tests and report numbers.
+
+OUTCOME
+
+File written and kept up to date as paths and tools changed.
